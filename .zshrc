@@ -42,6 +42,7 @@ elif command -v brew &> /dev/null && [ -f "$(brew --prefix)/opt/fzf/shell/key-bi
   source "$(brew --prefix)/opt/fzf/shell/completion.zsh"
 fi
 (( $+functions[fzf-history-widget] )) && bindkey '^R' fzf-history-widget
+export PATH="$HOME/.local/bin:$PATH"
 export PATH="node_modules/.bin:$PATH"
 
 # Pagers
