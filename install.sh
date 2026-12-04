@@ -111,4 +111,21 @@ if [ -f "$AGENT_DIR/shared/instructions.md" ]; then
     echo "✅ ~/.copilot/copilot-instructions.md symlinked"
 fi
 
+# OpenCode reads skills from ~/.config/opencode/skills and global instructions from
+# ~/.config/opencode/AGENTS.md
+OPENCODE_DIR="$HOME/.config/opencode"
+for LINK in "skills:$SKILLS_DIR/skills" "AGENTS.md:$AGENT_DIR/shared/instructions.md"; do
+    NAME="${LINK%%:*}"
+    TARGET="${LINK#*:}"
+    [ -e "$TARGET" ] || continue
+    mkdir -p "$OPENCODE_DIR"
+    if [ -e "$OPENCODE_DIR/$NAME" ] && [ ! -L "$OPENCODE_DIR/$NAME" ]; then
+        BACKUP="$OPENCODE_DIR/$NAME.backup.$(date +%Y%m%d%H%M%S)"
+        mv "$OPENCODE_DIR/$NAME" "$BACKUP"
+        echo "ℹ️  Existing ~/.config/opencode/$NAME moved to $BACKUP"
+    fi
+    ln -sfn "$TARGET" "$OPENCODE_DIR/$NAME"
+    echo "✅ ~/.config/opencode/$NAME symlinked"
+done
+
 echo "✅ Dotfiles installation complete!"
