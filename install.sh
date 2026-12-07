@@ -111,6 +111,13 @@ if [ -f "$AGENT_DIR/shared/instructions.md" ]; then
     echo "✅ ~/.copilot/copilot-instructions.md symlinked"
 fi
 
+# gh-as runs one gh command as a stored account without switching the active one
+if [ -x "$AGENT_DIR/bin/gh-as" ]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$AGENT_DIR/bin/gh-as" "$HOME/.local/bin/gh-as"
+    echo "✅ ~/.local/bin/gh-as symlinked"
+fi
+
 # OpenCode reads skills from ~/.config/opencode/skills and global instructions from
 # ~/.config/opencode/AGENTS.md
 OPENCODE_DIR="$HOME/.config/opencode"
