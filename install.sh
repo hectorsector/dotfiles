@@ -78,6 +78,18 @@ else
     fi
 fi
 
+# skills/cflya-pr-review links into a clone of cflya/.github
+CFLYA_DIR="$HOME/hectorsector/cflya/.github"
+if [ -L "$AGENT_DIR/skills/cflya-pr-review" ]; then
+    if [ -d "$CFLYA_DIR/.git" ]; then
+        git -C "$CFLYA_DIR" pull --ff-only --quiet || echo "⚠️  Could not update $CFLYA_DIR"
+    else
+        mkdir -p "$(dirname "$CFLYA_DIR")"
+        git clone --quiet git@github-personal:cflya/.github.git "$CFLYA_DIR" 2>/dev/null \
+            || echo "⚠️  Could not clone cflya/.github; the cflya-pr-review skill won't load"
+    fi
+fi
+
 if [ -f "$AGENT_DIR/claude/CLAUDE.md" ]; then
     CLAUDE_IMPORT="@~/hectorsector/agent-instructions/claude/CLAUDE.md"
     mkdir -p "$HOME/.claude"
@@ -118,10 +130,11 @@ if [ -x "$AGENT_DIR/bin/gh-as" ]; then
     echo "✅ ~/.local/bin/gh-as symlinked"
 fi
 
-# OpenCode reads skills from ~/.config/opencode/skills and global instructions from
-# ~/.config/opencode/AGENTS.md, and subagents from ~/.config/opencode/agents
+# OpenCode reads skills from ~/.config/opencode/skills, global instructions from
+# ~/.config/opencode/AGENTS.md, subagents from ~/.config/opencode/agents, and config from
+# ~/.config/opencode/opencode.json
 OPENCODE_DIR="$HOME/.config/opencode"
-for LINK in "skills:$SKILLS_DIR/skills" "AGENTS.md:$AGENT_DIR/shared/instructions.md" "agents:$AGENT_DIR/opencode/agents"; do
+for LINK in "skills:$SKILLS_DIR/skills" "AGENTS.md:$AGENT_DIR/shared/instructions.md" "agents:$AGENT_DIR/opencode/agents" "opencode.json:$AGENT_DIR/opencode/opencode.json"; do
     NAME="${LINK%%:*}"
     TARGET="${LINK#*:}"
     [ -e "$TARGET" ] || continue
