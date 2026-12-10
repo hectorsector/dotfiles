@@ -119,9 +119,9 @@ if [ -x "$AGENT_DIR/bin/gh-as" ]; then
 fi
 
 # OpenCode reads skills from ~/.config/opencode/skills and global instructions from
-# ~/.config/opencode/AGENTS.md
+# ~/.config/opencode/AGENTS.md, and subagents from ~/.config/opencode/agents
 OPENCODE_DIR="$HOME/.config/opencode"
-for LINK in "skills:$SKILLS_DIR/skills" "AGENTS.md:$AGENT_DIR/shared/instructions.md"; do
+for LINK in "skills:$SKILLS_DIR/skills" "AGENTS.md:$AGENT_DIR/shared/instructions.md" "agents:$AGENT_DIR/opencode/agents"; do
     NAME="${LINK%%:*}"
     TARGET="${LINK#*:}"
     [ -e "$TARGET" ] || continue
