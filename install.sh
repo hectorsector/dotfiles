@@ -65,7 +65,14 @@ fi
 # Private agent instructions (skills + Claude Code instructions): clone (or update),
 # symlink ~/.copilot/skills and ~/.copilot/copilot-instructions.md, and import
 # claude/CLAUDE.md from ~/.claude/CLAUDE.md
-AGENT_REPO="git@github-personal:hectorsector/agent-instructions.git"
+# Clone over the github-personal SSH alias if this machine has one; otherwise over HTTPS,
+# which works when git's credential helper (gh) is signed in as hectorsector
+if grep -qE '^[[:space:]]*Host([[:space:]]+[^[:space:]]+)*[[:space:]]+github-personal([[:space:]]|$)' "$HOME/.ssh/config" 2>/dev/null; then
+    GITHUB_PREFIX="git@github-personal:"
+else
+    GITHUB_PREFIX="https://github.com/"
+fi
+AGENT_REPO="${GITHUB_PREFIX}hectorsector/agent-instructions.git"
 AGENT_DIR="$HOME/hectorsector/agent-instructions"
 SKILLS_DIR="$AGENT_DIR"
 echo "🧠 Installing private agent instructions..."
@@ -85,7 +92,7 @@ if [ -L "$AGENT_DIR/skills/cflya-pr-review" ]; then
         git -C "$CFLYA_DIR" pull --ff-only --quiet || echo "⚠️  Could not update $CFLYA_DIR"
     else
         mkdir -p "$(dirname "$CFLYA_DIR")"
-        git clone --quiet git@github-personal:cflya/.github.git "$CFLYA_DIR" 2>/dev/null \
+        git clone --quiet "${GITHUB_PREFIX}cflya/.github.git" "$CFLYA_DIR" 2>/dev/null \
             || echo "⚠️  Could not clone cflya/.github; the cflya-pr-review skill won't load"
     fi
 fi
