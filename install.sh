@@ -107,6 +107,36 @@ if [ -f "$AGENT_DIR/claude/CLAUDE.md" ]; then
     fi
 fi
 
+# Machine-specific Claude Code notes, imported only on the machine they're named for
+MACHINE_NOTES="claude/machines/$(hostname -s).md"
+if [ -f "$AGENT_DIR/$MACHINE_NOTES" ]; then
+    MACHINE_IMPORT="@~/hectorsector/agent-instructions/$MACHINE_NOTES"
+    if ! grep -qxF "$MACHINE_IMPORT" "$HOME/.claude/CLAUDE.md"; then
+        printf '\n%s\n' "$MACHINE_IMPORT" >> "$HOME/.claude/CLAUDE.md"
+        echo "✅ ~/.claude/CLAUDE.md imports $MACHINE_NOTES"
+    fi
+fi
+
+# Claude Code-only skills: link each one into ~/.claude/skills. The folder can't be linked
+# whole because Claude Code writes its own synced/ folder there. Backups go outside it so
+# Claude Code doesn't load them as duplicate skills.
+if [ -d "$AGENT_DIR/claude/skills" ]; then
+    mkdir -p "$HOME/.claude/skills"
+    for SKILL in "$AGENT_DIR"/claude/skills/*/; do
+        [ -d "$SKILL" ] || continue
+        NAME=$(basename "$SKILL")
+        DEST="$HOME/.claude/skills/$NAME"
+        if [ -e "$DEST" ] && [ ! -L "$DEST" ]; then
+            BACKUP="$HOME/.claude/skills-backup/$NAME.$(date +%Y%m%d%H%M%S)"
+            mkdir -p "$HOME/.claude/skills-backup"
+            mv "$DEST" "$BACKUP"
+            echo "ℹ️  Existing ~/.claude/skills/$NAME moved to $BACKUP"
+        fi
+        ln -sfn "${SKILL%/}" "$DEST"
+        echo "✅ ~/.claude/skills/$NAME symlinked"
+    done
+fi
+
 if [ -d "$SKILLS_DIR/skills" ]; then
     mkdir -p "$HOME/.copilot"
     if [ -d "$HOME/.copilot/skills" ] && [ ! -L "$HOME/.copilot/skills" ]; then
