@@ -199,4 +199,18 @@ for LINK in "skills:$SKILLS_DIR/skills" "AGENTS.md:$AGENT_DIR/shared/instruction
     echo "✅ ~/.config/opencode/$NAME symlinked"
 done
 
+# The issue-pin OpenCode plugin shows the terminal's issue in the session sidebar. Linked by
+# itself because ~/.config/opencode/plugins also holds plugins installed by other tools.
+if [ -d "$AGENT_DIR/opencode/plugins/issue-pin" ]; then
+    mkdir -p "$HOME/.config/opencode/plugins"
+    PIN="$HOME/.config/opencode/plugins/issue-pin"
+    if [ -e "$PIN" ] && [ ! -L "$PIN" ]; then
+        BACKUP="$PIN.backup.$(date +%Y%m%d%H%M%S)"
+        mv "$PIN" "$BACKUP"
+        echo "ℹ️  Existing ~/.config/opencode/plugins/issue-pin moved to $BACKUP"
+    fi
+    ln -sfn "$AGENT_DIR/opencode/plugins/issue-pin" "$PIN"
+    echo "✅ ~/.config/opencode/plugins/issue-pin symlinked"
+fi
+
 echo "✅ Dotfiles installation complete!"
