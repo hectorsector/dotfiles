@@ -4,8 +4,9 @@ Personal macOS shell config, and the installer for the private agent instruction
 repo is public: never add tokens, hostnames for private machines, or work details.
 
 ## Working in this repo
-- Personal repo: commit as `hector@hectorsector.com`, push over `git@github-personal:`, and
-  add no agent attribution. Committing directly to `main` is fine.
+- Personal repo: commit as `hector@hectorsector.com`, push as `hectorsector` (over
+  `git@github-personal:` if the machine has that alias, otherwise HTTPS), and add no agent
+  attribution. Committing directly to `main` is fine.
 - `install.sh` must stay safe to rerun: check before installing, replace links with
   `ln -sfn`, and move real files to a dated `.backup.*` copy instead of overwriting them.
   Run `bash -n install.sh` after editing it.
@@ -16,10 +17,14 @@ repo is public: never add tokens, hostnames for private machines, or work detail
   scratch folder.
 
 ## Setting up a machine
-Needs the `github-personal` SSH alias in `~/.ssh/config`. If it's missing, stop and ask.
+Git needs to reach GitHub as `hectorsector`: either through a `github-personal` SSH alias in
+`~/.ssh/config`, or over HTTPS with `gh` signed in as `hectorsector` (check with
+`gh auth status`). `install.sh` uses the alias if it exists and HTTPS otherwise. If neither
+works, stop and ask.
 
 ### New machine
-1. `git clone git@github-personal:hectorsector/dotfiles.git ~/hectorsector/dotfiles`
+1. `git clone git@github-personal:hectorsector/dotfiles.git ~/hectorsector/dotfiles`, or
+   `https://github.com/hectorsector/dotfiles.git` if there's no alias
 2. Run `~/hectorsector/dotfiles/install.sh`. It also clones `agent-instructions` and
    `cflya/.github` and links them; see `AGENTS.md` in `agent-instructions` for the checks to
    run afterward.
