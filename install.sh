@@ -130,6 +130,20 @@ if [ -x "$AGENT_DIR/bin/gh-as" ]; then
     echo "✅ ~/.local/bin/gh-as symlinked"
 fi
 
+# issue-start and issue-finish open and clean up a Herdr space per GitHub issue
+for tool in issue-start issue-finish; do
+    if [ -x "$AGENT_DIR/bin/$tool" ]; then
+        mkdir -p "$HOME/.local/bin"
+        if [ -e "$HOME/.local/bin/$tool" ] && [ ! -L "$HOME/.local/bin/$tool" ]; then
+            BACKUP="$HOME/.local/bin/$tool.backup.$(date +%Y%m%d%H%M%S)"
+            mv "$HOME/.local/bin/$tool" "$BACKUP"
+            echo "ℹ️  Existing ~/.local/bin/$tool moved to $BACKUP"
+        fi
+        ln -sfn "$AGENT_DIR/bin/$tool" "$HOME/.local/bin/$tool"
+        echo "✅ ~/.local/bin/$tool symlinked"
+    fi
+done
+
 # OpenCode reads skills from ~/.config/opencode/skills, global instructions from
 # ~/.config/opencode/AGENTS.md, subagents from ~/.config/opencode/agents, and config from
 # ~/.config/opencode/opencode.json
